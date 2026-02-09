@@ -3,8 +3,21 @@ import pandas as pd
 from datetime import datetime
 from .config import ALLOWED_QUEUE_IDS
 
+
 def ms_to_datetime(ms):
     return datetime.fromtimestamp(ms / 1000)
+
+def parse_patch(game_version: str):
+    """
+    "26.2.552.1234" -> "26.2"
+    """
+    if not isinstance(game_version, str):
+        return None
+    parts = game_version.split(".")
+    if len(parts) >= 2:
+        return f"{parts[0]}.{parts[1]}"
+    return None
+
 
 def build_player_table(raw_dir: str, out_csv: str, puuid: str):
     rows = []
@@ -57,6 +70,8 @@ def build_player_table(raw_dir: str, out_csv: str, puuid: str):
             "kda": round(kda, 3),
             "kill_participation": round(kp, 3),
             "solo_kills": me.get("soloKills", None),
+            "patch": parse_patch(info.get("gameVersion")),
+
         })
 
     df = pd.DataFrame(rows)
